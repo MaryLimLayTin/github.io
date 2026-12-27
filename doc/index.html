@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haven Health — Your Calm, Judgment-Free Health Companion</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#F4F7F5',
+              100: '#E5EDE8',
+              200: '#CBDAD1',
+              300: '#A5BFB0',
+              400: '#7B9F8B',
+              500: '#5A816C',
+              600: '#466755',
+              700: '#395345',
+            },
+            warm: {
+              50: '#FAF9F6',
+              100: '#F3F1EC',
+              200: '#E7E3DA',
+            },
+            calmTeal: {
+              50: '#F0F7F8',
+              100: '#D9ECEE',
+              500: '#3E7C84',
+              600: '#31636A',
+            },
+            calmIndigo: {
+              50: '#F2F4F8',
+              100: '#E0E5F0',
+              500: '#5B6C94',
+              600: '#475577',
+            },
+            slateText: {
+              900: '#2A3132',
+              700: '#465154',
+              500: '#6B787B',
+              400: '#8F9B9E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom calm scrollbars & smooth transitions */
+    body {
+      background-color: #FAF9F6;
+      color: #2A3132;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .submenu-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease-in-out, opacity 0.24s ease-in-out;
+      opacity: 0;
+    }
+    .submenu-content.open {
+      max-height: 300px;
+      opacity: 1;
+    }
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom calm range slider */
+    input[type="range"].calm-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #E5EDE8;
+      outline: none;
+    }
+    input[type="range"].calm-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #5A816C;
+      cursor: pointer;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(90, 129, 108, 0.35);
+    }
+    /* Print styling for Appointment Prep one-pager */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-prep-area, #printable-prep-area * { visibility: visible; }
+      #printable-prep-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 24px;
+        background: #ffffff;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden antialiased">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-warm-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
+        <!-- Leaf / Haven Icon -->
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.5 2 7 6 7 10.5a7 7 0 01-14 0C5 9 7.5 5 12 3zm0 0v18m0-9l3.5-2.5M12 15l-3-2"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base font-semibold text-slateText-900 leading-tight">Haven Health</h1>
+        <p class="text-[11px] text-slateText-500">Judgment-free companion</p>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" aria-label="Open menu" class="p-2.5 rounded-xl bg-sage-50 text-sage-700 hover:bg-sage-100 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slateText-900/30 z-40 hidden lg:hidden backdrop-blur-[1px]"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-warm-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+    <div class="flex flex-col h-full overflow-y-auto">
+      <!-- Brand Logo -->
+      <div class="p-5 border-b border-warm-100 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.5 2 7 6 7 10.5a7 7 0 01-14 0C5 9 7.5 5 12 3zm0 0v18m0-9l3.5-2.5M12 15l-3-2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-lg font-semibold text-slateText-900 tracking-tight">Haven Health</div>
+            <div class="text-xs text-slateText-500">Calm Health Companion</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden p-2 rounded-lg text-slateText-500 hover:bg-warm-100" aria-label="Close menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation Menus & Submenus -->
+      <nav class="p-3 space-y-1 flex-1" aria-label="Main Navigation">
+
+        <!-- 1. Dashboard -->
+        <button data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-sage-700 bg-sage-50 transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <!-- 2. Check-In & Tracking -->
+        <div class="nav-group">
+          <button type="button" data-toggle-submenu="sub-checkin" class="submenu-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slateText-700 hover:bg-warm-100 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0 text-sage-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span>Check-In &amp; Tracking</span>
+            </span>
+            <svg class="chevron w-4 h-4 text-slateText-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="sub-checkin" class="submenu-content open pl-11 pr-2 space-y-1 mt-0.5">
+            <button data-nav="daily-log" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Daily Log</button>
+            <button data-nav="reflections" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Context Reflections</button>
+            <button data-nav="log-history" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Log History</button>
+          </div>
+        </div>
+
+        <!-- 3. Body Translator -->
+        <div class="nav-group">
+          <button type="button" data-toggle-submenu="sub-translator" class="submenu-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slateText-700 hover:bg-warm-100 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0 text-calmTeal-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+              <span>Body Translator</span>
+            </span>
+            <svg class="chevron w-4 h-4 text-slateText-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="sub-translator" class="submenu-content pl-11 pr-2 space-y-1 mt-0.5">
+            <button data-nav="decoder" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Symptom &amp; Lab Decoder</button>
+            <button data-nav="patterns" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Pattern Discovery</button>
+          </div>
+        </div>
+
+        <!-- 4. Companion -->
+        <div class="nav-group">
+          <button type="button" data-toggle-submenu="sub-companion" class="submenu-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slateText-700 hover:bg-warm-100 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0 text-calmIndigo-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+              </svg>
+              <span>Companion</span>
+            </span>
+            <svg class="chevron w-4 h-4 text-slateText-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="sub-companion" class="submenu-content pl-11 pr-2 space-y-1 mt-0.5">
+            <button data-nav="chat-guide" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Conversational Guide</button>
+            <button data-nav="preferences" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Support Preferences</button>
+          </div>
+        </div>
+
+        <!-- 5. Health Navigation -->
+        <div class="nav-group">
+          <button type="button" data-toggle-submenu="sub-navigation" class="submenu-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slateText-700 hover:bg-warm-100 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0 text-sage-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+              </svg>
+              <span>Health Navigation</span>
+            </span>
+            <svg class="chevron w-4 h-4 text-slateText-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="sub-navigation" class="submenu-content pl-11 pr-2 space-y-1 mt-0.5">
+            <button data-nav="appt-prep" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Appointment Prep</button>
+            <button data-nav="vault" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Unified Health Vault</button>
+            <button data-nav="pathways" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Next-Step Pathways</button>
+          </div>
+        </div>
+
+        <!-- 6. Trust & Privacy -->
+        <div class="nav-group">
+          <button type="button" data-toggle-submenu="sub-privacy" class="submenu-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slateText-700 hover:bg-warm-100 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0 text-slateText-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              <span>Trust &amp; Privacy</span>
+            </span>
+            <svg class="chevron w-4 h-4 text-slateText-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="sub-privacy" class="submenu-content pl-11 pr-2 space-y-1 mt-0.5">
+            <button data-nav="privacy-controls" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Privacy Controls</button>
+            <button data-nav="data-export" class="nav-item w-full text-left px-3 py-2 rounded-lg text-sm text-slateText-700 hover:bg-sage-50 hover:text-sage-700 transition">Data Export / Delete</button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Mission Footer Note in Sidebar -->
+      <div class="p-4 m-3 rounded-2xl bg-sage-50 border border-sage-100">
+        <p class="text-[11px] leading-relaxed text-sage-700">
+          <span class="font-semibold">Our promise:</span> A reliable, judgment-free companion helping you navigate your health with confidence.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8 pb-24 lg:pb-12">
+
+    <!-- ======================= 1. DASHBOARD ======================= -->
+    <section id="view-dashboard" class="view-section active space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-sm text-sage-600 font-medium" id="dashboard-date">Good afternoon</p>
+          <h2 class="text-2xl sm:text-3xl font-semibold text-slateText-900 mt-0.5">Welcome back to Haven</h2>
+          <p class="text-sm text-slateText-500 mt-1">Take things at your own pace today. Every small check-in helps you understand your body better.</p>
+        </div>
+        <button onclick="navigateTo('daily-log')" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium shadow-sm transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Today's Check-In
+        </button>
+      </div>
+
+      <!-- Calm Overview Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Quick Check-in Status -->
+        <div class="bg-white rounded-2xl border border-warm-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Today's Check-In</span>
+              <span id="dash-checkin-badge" class="text-xs px-2.5 py-1 rounded-full bg-sage-100 text-sage-700 font-medium">Ready when you are</span>
+            </div>
+            <p id="dash-checkin-summary" class="text-sm text-slateText-700 mt-3 leading-relaxed">
+              No pressure—log whenever you have a quiet moment. Even noting your energy level helps spot trends over time.
+            </p>
+          </div>
+          <button onclick="navigateTo('daily-log')" class="mt-4 text-sm font-medium text-sage-600 hover:text-sage-700 inline-flex items-center gap-1">
+            Open daily log →
+          </button>
+        </div>
+
+        <!-- Gentle Insight -->
+        <div class="bg-calmTeal-50 rounded-2xl border border-calmTeal-100 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-calmTeal-600">Gentle Insight</span>
+            <p id="dash-insight-text" class="text-sm text-slateText-900 mt-3 leading-relaxed">
+              On days you slept 7+ hours, your afternoon energy averaged <span class="font-semibold">4.1 / 5</span> compared to <span class="font-semibold">2.5 / 5</span> on shorter nights.
+            </p>
+          </div>
+          <button onclick="navigateTo('patterns')" class="mt-4 text-sm font-medium text-calmTeal-600 hover:underline inline-flex items-center gap-1">
+            Explore pattern discovery →
+          </button>
+        </div>
+
+        <!-- Upcoming Appointment -->
+        <div class="bg-calmIndigo-50 rounded-2xl border border-calmIndigo-100 p-5 shadow-sm flex flex-col justify-between md:col-span-2 xl:col-span-1">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-calmIndigo-600">Upcoming Visit</span>
+            <h3 class="text-base font-semibold text-slateText-900 mt-2">Annual Wellness Check</h3>
+            <p class="text-sm text-slateText-500 mt-1">Dr. Maya Patel · Primary Care · Next Tuesday at 10:30 AM</p>
+          </div>
+          <button onclick="navigateTo('appt-prep')" class="mt-4 text-sm font-medium text-calmIndigo-600 hover:underline inline-flex items-center gap-1">
+            Prepare one-page summary →
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Note & Recent Entries -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-warm-200 p-5 shadow-sm">
+          <h3 class="text-base font-semibold text-slateText-900">Quick Note</h3>
+          <p class="text-xs text-slateText-500 mt-0.5">Jot down a passing symptom, question for your doctor, or how you're feeling.</p>
+          <form id="quick-note-form" class="mt-3 space-y-3">
+            <textarea id="quick-note-input" rows="3" placeholder="e.g., Slight tension headache around 3 PM after back-to-back calls..." class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm text-slateText-900 focus:outline-none focus:ring-2 focus:ring-sage-400 focus:bg-white transition"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium transition">Save Note</button>
+            </div>
+          </form>
+          <div id="quick-notes-list" class="mt-4 space-y-2"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-warm-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-slateText-900">Recent Reflections</h3>
+            <button onclick="navigateTo('log-history')" class="text-xs font-medium text-sage-600 hover:underline">View all</button>
+          </div>
+          <div id="dash-recent-logs" class="mt-3 space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 2A. DAILY LOG ======================= -->
+    <section id="view-daily-log" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Check-In &amp; Tracking</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Daily Log</h2>
+        <p class="text-sm text-slateText-500 mt-1">Share only what feels helpful today. No streaks, no red alerts, no judgment.</p>
+      </div>
+
+      <form id="daily-log-form" class="bg-white rounded-2xl border border-warm-200 p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="log-date" class="block text-sm font-medium text-slateText-900 mb-1.5">Date</label>
+            <input type="date" id="log-date" required class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label for="log-energy" class="flex justify-between text-sm font-medium text-slateText-900 mb-1.5">
+              <span>Energy Level</span>
+              <span id="energy-value-label" class="text-sage-600 font-semibold">3 / 5 — Steady</span>
+            </label>
+            <input type="range" id="log-energy" min="1" max="5" value="3" class="calm-slider w-full mt-2" />
+            <div class="flex justify-between text-[11px] text-slateText-400 mt-1">
+              <span>Low / Resting</span><span>Steady</span><span>Energized</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mood Chips -->
+        <div>
+          <span class="block text-sm font-medium text-slateText-900 mb-2">How are you feeling emotionally?</span>
+          <div id="mood-chips" class="flex flex-wrap gap-2">
+            <button type="button" data-mood="Calm" class="mood-chip px-3.5 py-2 rounded-xl border border-warm-200 bg-warm-50 text-sm text-slateText-700 hover:bg-sage-50 transition">🌿 Calm</button>
+            <button type="button" data-mood="Content" class="mood-chip px-3.5 py-2 rounded-xl border border-warm-200 bg-warm-50 text-sm text-slateText-700 hover:bg-sage-50 transition">☀️ Content</button>
+            <button type="button" data-mood="Tired" class="mood-chip px-3.5 py-2 rounded-xl border border-warm-200 bg-warm-50 text-sm text-slateText-700 hover:bg-sage-50 transition">🌙 Tired</button>
+            <button type="button" data-mood="Stressed" class="mood-chip px-3.5 py-2 rounded-xl border border-warm-200 bg-warm-50 text-sm text-slateText-700 hover:bg-sage-50 transition">🌊 Stressed</button>
+            <button type="button" data-mood="Anxious" class="mood-chip px-3.5 py-2 rounded-xl border border-warm-200 bg-warm-50 text-sm text-slateText-700 hover:bg-sage-50 transition">☁️ Anxious</button>
+            <button type="button" data-mood="Hopeful" class="mood-chip px-3.5 py-2 rounded-xl border border-warm-200 bg-warm-50 text-sm text-slateText-700 hover:bg-sage-50 transition">🌱 Hopeful</button>
+          </div>
+          <input type="hidden" id="log-mood" value="Calm" />
+        </div>
+
+        <!-- Sleep & Hydration -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div>
+            <label for="log-sleep-hours" class="block text-sm font-medium text-slateText-900 mb-1.5">Sleep Hours</label>
+            <input type="number" id="log-sleep-hours" step="0.5" min="0" max="24" value="7.5" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label for="log-sleep-quality" class="block text-sm font-medium text-slateText-900 mb-1.5">Sleep Quality</label>
+            <select id="log-sleep-quality" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400">
+              <option value="Restful">Restful</option>
+              <option value="Okay" selected>Okay</option>
+              <option value="Fragmented">Fragmented</option>
+              <option value="Unrested">Unrested</option>
+            </select>
+          </div>
+          <div>
+            <label for="log-hydration" class="block text-sm font-medium text-slateText-900 mb-1.5">Hydration (glasses)</label>
+            <input type="number" id="log-hydration" min="0" max="30" value="6" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+        </div>
+
+        <!-- Symptoms & Routines -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="log-symptoms" class="block text-sm font-medium text-slateText-900 mb-1.5">Symptoms noticed (optional)</label>
+            <input type="text" id="log-symptoms" placeholder="e.g., mild headache, stiff shoulders, none" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label for="log-routines" class="block text-sm font-medium text-slateText-900 mb-1.5">Routines that supported you</label>
+            <input type="text" id="log-routines" placeholder="e.g., 15-min walk, stretching, morning meds" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <p class="text-xs text-slateText-500">Saved privately on your device.</p>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium shadow-sm transition">Save Check-In</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ======================= 2B. CONTEXT REFLECTIONS ======================= -->
+    <section id="view-reflections" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Check-In &amp; Tracking</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Context Reflections</h2>
+        <p class="text-sm text-slateText-500 mt-1">Focus on <em>how</em> a habit felt rather than just checking a box.</p>
+      </div>
+
+      <form id="reflection-form" class="bg-white rounded-2xl border border-warm-200 p-5 sm:p-7 shadow-sm space-y-5">
+        <div>
+          <label for="ref-habit" class="block text-sm font-medium text-slateText-900 mb-1.5">Habit or moment</label>
+          <input type="text" id="ref-habit" required placeholder="e.g., Evening walk, taking lunch away from my desk" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+        </div>
+        <div>
+          <label for="ref-feeling" class="block text-sm font-medium text-slateText-900 mb-1.5">How did it feel in your body and mind?</label>
+          <textarea id="ref-feeling" rows="4" required placeholder="It felt grounding at first, though my legs were a bit tired. My breathing slowed down afterward..." class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400"></textarea>
+        </div>
+        <div>
+          <label for="ref-tags" class="block text-sm font-medium text-slateText-900 mb-1.5">Tags (comma-separated)</label>
+          <input type="text" id="ref-tags" placeholder="e.g., movement, rest, stress-relief" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium shadow-sm transition">Save Reflection</button>
+        </div>
+      </form>
+
+      <div id="reflections-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ======================= 2C. LOG HISTORY ======================= -->
+    <section id="view-log-history" class="view-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Check-In &amp; Tracking</span>
+          <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Log History</h2>
+          <p class="text-sm text-slateText-500 mt-1">A gentle timeline of your past check-ins.</p>
+        </div>
+        <select id="history-mood-filter" class="rounded-xl border border-warm-200 bg-white px-3.5 py-2 text-sm text-slateText-700 focus:outline-none focus:ring-2 focus:ring-sage-400">
+          <option value="ALL">All Moods</option>
+          <option value="Calm">Calm</option>
+          <option value="Content">Content</option>
+          <option value="Tired">Tired</option>
+          <option value="Stressed">Stressed</option>
+          <option value="Anxious">Anxious</option>
+          <option value="Hopeful">Hopeful</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-warm-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-warm-50 border-b border-warm-200 text-xs font-semibold text-slateText-500 uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Energy</th>
+                <th class="px-4 py-3">Mood</th>
+                <th class="px-4 py-3">Sleep</th>
+                <th class="px-4 py-3">Hydration</th>
+                <th class="px-4 py-3">Symptoms / Routines</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body" class="divide-y divide-warm-100 text-sm text-slateText-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 3A. SYMPTOM & LAB DECODER ======================= -->
+    <section id="view-decoder" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-calmTeal-600">Body Translator</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Symptom &amp; Lab Decoder</h2>
+        <p class="text-sm text-slateText-500 mt-1">Translate medical terms into plain, everyday language without alarming jargon.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form id="decoder-form" class="bg-white rounded-2xl border border-warm-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <label for="decode-type" class="block text-sm font-medium text-slateText-900 mb-1.5">What would you like to understand?</label>
+            <select id="decode-type" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-calmTeal-500">
+              <option value="lab">Lab Result</option>
+              <option value="symptom">Physical Symptom</option>
+            </select>
+          </div>
+          <div>
+            <label for="decode-term" class="block text-sm font-medium text-slateText-900 mb-1.5">Name or Term</label>
+            <input type="text" id="decode-term" required placeholder="Try: Vitamin D, Ferritin, A1C, Fatigue, Tension Headache" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-calmTeal-500" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-quick-term="Vitamin D" class="quick-decode text-xs px-2.5 py-1 rounded-full bg-calmTeal-50 text-calmTeal-600 hover:bg-calmTeal-100">Vitamin D</button>
+              <button type="button" data-quick-term="Ferritin" class="quick-decode text-xs px-2.5 py-1 rounded-full bg-calmTeal-50 text-calmTeal-600 hover:bg-calmTeal-100">Ferritin</button>
+              <button type="button" data-quick-term="A1C" class="quick-decode text-xs px-2.5 py-1 rounded-full bg-calmTeal-50 text-calmTeal-600 hover:bg-calmTeal-100">A1C</button>
+              <button type="button" data-quick-term="Tension Headache" class="quick-decode text-xs px-2.5 py-1 rounded-full bg-calmTeal-50 text-calmTeal-600 hover:bg-calmTeal-100">Tension Headache</button>
+            </div>
+          </div>
+          <div>
+            <label for="decode-value" class="block text-sm font-medium text-slateText-900 mb-1.5">Value or Context (optional)</label>
+            <input type="text" id="decode-value" placeholder="e.g., 28 ng/mL, or 'starts in the afternoon'" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-calmTeal-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-calmTeal-500 hover:bg-calmTeal-600 text-white text-sm font-medium transition">Translate in Plain Language</button>
+        </form>
+
+        <div id="decoder-output" class="bg-calmTeal-50 rounded-2xl border border-calmTeal-100 p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-calmTeal-600">Plain-Language Explanation</span>
+            <h3 id="decode-result-title" class="text-lg font-semibold text-slateText-900 mt-2">Enter a term to see its translation</h3>
+            <p id="decode-result-body" class="text-sm text-slateText-700 mt-2 leading-relaxed">
+              We focus on clear explanations and how numbers relate to <em>your</em> baseline—not scary population averages.
+            </p>
+            <div id="decode-baseline-box" class="hidden mt-4 p-3.5 rounded-xl bg-white/80 border border-calmTeal-100 text-sm text-slateText-700"></div>
+          </div>
+          <div class="mt-5 pt-3 border-t border-calmTeal-100 text-xs text-slateText-500 leading-relaxed">
+            <strong>Honest uncertainty:</strong> This decoder offers general wellness education, not a medical diagnosis. Always review lab values and persistent symptoms with your clinician who knows your full history.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 3B. PATTERN DISCOVERY ======================= -->
+    <section id="view-patterns" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-calmTeal-600">Body Translator</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Pattern Discovery</h2>
+        <p class="text-sm text-slateText-500 mt-1">Gentle correlations discovered from your check-ins.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-warm-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-semibold text-slateText-900">Sleep Hours vs. Energy Level</h3>
+            <p class="text-xs text-slateText-500">Drawn live from your saved Daily Logs</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slateText-500">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sage-400 inline-block"></span> Sleep (hrs)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-calmTeal-500 inline-block"></span> Energy (1–5)</span>
+          </div>
+        </div>
+        <div class="w-full h-64 relative">
+          <canvas id="pattern-chart" class="w-full h-full"></canvas>
+        </div>
+      </div>
+
+      <div id="pattern-insight-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ======================= 4A. CONVERSATIONAL GUIDE ======================= -->
+    <section id="view-chat-guide" class="view-section space-y-5">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-calmIndigo-600">Companion</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Conversational Guide</h2>
+        <p class="text-sm text-slateText-500 mt-1">A calm, neutral space to ask questions, sort through worries, or plan your next small step.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-warm-200 shadow-sm flex flex-col h-[520px]">
+        <!-- Tone Indicator -->
+        <div class="px-5 py-3 border-b border-warm-100 flex items-center justify-between text-xs text-slateText-500">
+          <span>Active support tone: <strong id="chat-tone-indicator" class="text-calmIndigo-600">Gentle Encouragement</strong></span>
+          <button onclick="navigateTo('preferences')" class="text-calmIndigo-600 hover:underline">Adjust tone</button>
+        </div>
+
+        <!-- Messages -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <!-- Quick Prompts -->
+        <div class="px-4 py-2 border-t border-warm-100 flex gap-2 overflow-x-auto">
+          <button type="button" data-prompt="I missed tracking for a few days and feel behind." class="quick-chat-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-calmIndigo-50 text-calmIndigo-600 hover:bg-calmIndigo-100 transition">Missed tracking</button>
+          <button type="button" data-prompt="How can I prepare questions for my doctor?" class="quick-chat-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-calmIndigo-50 text-calmIndigo-600 hover:bg-calmIndigo-100 transition">Prep for doctor</button>
+          <button type="button" data-prompt="I'm feeling tired even after sleeping." class="quick-chat-btn shrink-0 text-xs px-3 py-1.5 rounded-full bg-calmIndigo-50 text-calmIndigo-600 hover:bg-calmIndigo-100 transition">Feeling tired</button>
+        </div>
+
+        <!-- Input -->
+        <form id="chat-form" class="p-3 border-t border-warm-200 flex gap-2">
+          <input type="text" id="chat-input" placeholder="Ask anything—no question is too small..." class="flex-1 rounded-xl border border-warm-200 bg-warm-50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-calmIndigo-500 focus:bg-white" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-calmIndigo-500 hover:bg-calmIndigo-600 text-white text-sm font-medium transition">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================= 4B. SUPPORT PREFERENCES ======================= -->
+    <section id="view-preferences" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-calmIndigo-600">Companion</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Support Preferences</h2>
+        <p class="text-sm text-slateText-500 mt-1">Shape how Haven speaks with you and when it checks in.</p>
+      </div>
+
+      <form id="preferences-form" class="bg-white rounded-2xl border border-warm-200 p-5 sm:p-7 shadow-sm space-y-6 max-w-2xl">
+        <div>
+          <label class="block text-sm font-medium text-slateText-900 mb-2">Preferred Companion Tone</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="cursor-pointer border border-warm-200 rounded-xl p-3.5 hover:bg-calmIndigo-50 transition flex items-start gap-2.5">
+              <input type="radio" name="tone" value="Concise Facts" class="mt-1 accent-calmIndigo-500" />
+              <span>
+                <span class="block text-sm font-medium text-slateText-900">Concise Facts</span>
+                <span class="block text-xs text-slateText-500 mt-0.5">Clear, brief, objective.</span>
+              </span>
+            </label>
+            <label class="cursor-pointer border border-warm-200 rounded-xl p-3.5 hover:bg-calmIndigo-50 transition flex items-start gap-2.5">
+              <input type="radio" name="tone" value="Gentle Encouragement" class="mt-1 accent-calmIndigo-500" checked />
+              <span>
+                <span class="block text-sm font-medium text-slateText-900">Gentle</span>
+                <span class="block text-xs text-slateText-500 mt-0.5">Warm and reassuring.</span>
+              </span>
+            </label>
+            <label class="cursor-pointer border border-warm-200 rounded-xl p-3.5 hover:bg-calmIndigo-50 transition flex items-start gap-2.5">
+              <input type="radio" name="tone" value="Step-by-Step Coaching" class="mt-1 accent-calmIndigo-500" />
+              <span>
+                <span class="block text-sm font-medium text-slateText-900">Step-by-Step</span>
+                <span class="block text-xs text-slateText-500 mt-0.5">Small, structured actions.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="pref-frequency" class="block text-sm font-medium text-slateText-900 mb-1.5">Gentle Reminder Frequency</label>
+          <select id="pref-frequency" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-calmIndigo-500">
+            <option value="Daily">Once daily</option>
+            <option value="Few times a week">A few times a week</option>
+            <option value="Weekly">Once a week</option>
+            <option value="Only when I open the app">Only when I open the app</option>
+          </select>
+        </div>
+
+        <label class="flex items-center justify-between p-4 rounded-xl bg-warm-50 border border-warm-200 cursor-pointer">
+          <div>
+            <span class="block text-sm font-medium text-slateText-900">Pause All Reminders</span>
+            <span class="block text-xs text-slateText-500 mt-0.5">Take a break anytime—your progress and history stay safe.</span>
+          </div>
+          <input type="checkbox" id="pref-pause" class="w-5 h-5 accent-sage-500 rounded" />
+        </label>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-calmIndigo-500 hover:bg-calmIndigo-600 text-white text-sm font-medium transition">Save Preferences</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ======================= 5A. APPOINTMENT PREP ======================= -->
+    <section id="view-appt-prep" class="view-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 no-print">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Health Navigation</span>
+          <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Appointment Prep Builder</h2>
+          <p class="text-sm text-slateText-500 mt-1">Turn your recent logs and questions into a calm, printable one-page summary.</p>
+        </div>
+        <button onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium shadow-sm transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print One-Page Summary
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form id="prep-form" class="bg-white rounded-2xl border border-warm-200 p-5 sm:p-6 shadow-sm space-y-4 no-print">
+          <div>
+            <label for="prep-reason" class="block text-sm font-medium text-slateText-900 mb-1">Reason for visit</label>
+            <input type="text" id="prep-reason" value="Annual wellness check & discussing afternoon fatigue" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label for="prep-q1" class="block text-sm font-medium text-slateText-900 mb-1">Top 3 Questions</label>
+            <input type="text" id="prep-q1" value="Should we recheck my Vitamin D and ferritin levels?" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2 text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+            <input type="text" id="prep-q2" value="What small evening habit could help improve my sleep quality?" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2 text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+            <input type="text" id="prep-q3" value="Are there any routine screenings due this year?" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label for="prep-meds" class="block text-sm font-medium text-slateText-900 mb-1">Current Medications / Supplements</label>
+            <textarea id="prep-meds" rows="2" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400">Vitamin D3 2000 IU (daily), Magnesium glycinate (evening)</textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium transition">Update Summary Preview</button>
+        </form>
+
+        <!-- Printable Preview -->
+        <div id="printable-prep-area" class="bg-white rounded-2xl border border-warm-200 p-6 shadow-sm space-y-4">
+          <div class="border-b border-warm-200 pb-3 flex justify-between items-start">
+            <div>
+              <h3 class="text-lg font-semibold text-slateText-900">Doctor Visit Summary</h3>
+              <p class="text-xs text-slateText-500">Prepared with Haven Health</p>
+            </div>
+            <span id="prep-preview-date" class="text-xs text-slateText-500"></span>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-sage-600">Reason for Visit</h4>
+            <p id="prep-preview-reason" class="text-sm text-slateText-900 mt-1"></p>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-sage-600">My Top Questions</h4>
+            <ol id="prep-preview-questions" class="list-decimal list-inside text-sm text-slateText-700 mt-1 space-y-1"></ol>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-sage-600">Recent Symptoms from Daily Logs</h4>
+            <p id="prep-preview-symptoms" class="text-sm text-slateText-700 mt-1"></p>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-sage-600">Current Medications &amp; Supplements</h4>
+            <p id="prep-preview-meds" class="text-sm text-slateText-700 mt-1"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 5B. UNIFIED HEALTH VAULT ======================= -->
+    <section id="view-vault" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Health Navigation</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Unified Health Vault</h2>
+        <p class="text-sm text-slateText-500 mt-1">Keep prescriptions, visit notes, allergies, and immunizations in one searchable timeline.</p>
+      </div>
+
+      <form id="vault-form" class="bg-white rounded-2xl border border-warm-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div>
+          <label for="vault-category" class="block text-xs font-medium text-slateText-700 mb-1">Category</label>
+          <select id="vault-category" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3 py-2 text-sm">
+            <option value="Prescription">Prescription</option>
+            <option value="Visit Note">Visit Note</option>
+            <option value="Allergy">Allergy</option>
+            <option value="Immunization">Immunization</option>
+          </select>
+        </div>
+        <div>
+          <label for="vault-title" class="block text-xs font-medium text-slateText-700 mb-1">Title</label>
+          <input type="text" id="vault-title" required placeholder="e.g., Flu Vaccine" class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="vault-date" class="block text-xs font-medium text-slateText-700 mb-1">Date</label>
+          <input type="date" id="vault-date" required class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="py-2 px-4 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium transition">Add Record</button>
+        <div class="sm:col-span-4">
+          <input type="text" id="vault-notes" placeholder="Optional details, dosage, provider name, or reactions..." class="w-full rounded-xl border border-warm-200 bg-warm-50 px-3 py-2 text-sm" />
+        </div>
+      </form>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input type="text" id="vault-search" placeholder="Search your health vault..." class="flex-1 rounded-xl border border-warm-200 bg-white px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+      </div>
+
+      <div id="vault-timeline" class="space-y-3"></div>
+    </section>
+
+    <!-- ======================= 5C. NEXT-STEP PATHWAYS ======================= -->
+    <section id="view-pathways" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Health Navigation</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Next-Step Pathways</h2>
+        <p class="text-sm text-slateText-500 mt-1">Calm guidance separating gentle self-care from when it's wise to check in with a clinician.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-warm-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <label for="pathway-select" class="block text-sm font-medium text-slateText-900">Choose what you're noticing:</label>
+        <select id="pathway-select" class="w-full sm:max-w-md rounded-xl border border-warm-200 bg-warm-50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400">
+          <option value="fatigue">Ongoing afternoon fatigue</option>
+          <option value="headache">Mild tension headache</option>
+          <option value="sleep">Trouble staying asleep</option>
+        </select>
+
+        <div id="pathway-result" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ======================= 6A. PRIVACY CONTROLS ======================= -->
+    <section id="view-privacy-controls" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slateText-500">Trust &amp; Privacy</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Privacy Controls</h2>
+        <p class="text-sm text-slateText-500 mt-1">Plain-English controls. Your health story belongs strictly to you.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-warm-200 p-5 sm:p-7 shadow-sm space-y-4 max-w-2xl">
+        <label class="flex items-center justify-between p-4 rounded-xl bg-sage-50 border border-sage-100 cursor-pointer">
+          <div>
+            <span class="block text-sm font-medium text-slateText-900">Local-Only Storage</span>
+            <span class="block text-xs text-slateText-500 mt-0.5">Keep all logs, notes, and vault records strictly inside this browser.</span>
+          </div>
+          <input type="checkbox" id="priv-local-only" checked class="w-5 h-5 accent-sage-500" />
+        </label>
+        <label class="flex items-center justify-between p-4 rounded-xl bg-warm-50 border border-warm-200 cursor-pointer">
+          <div>
+            <span class="block text-sm font-medium text-slateText-900">Opt out of anonymous analytics</span>
+            <span class="block text-xs text-slateText-500 mt-0.5">Never share usage statistics to improve the interface.</span>
+          </div>
+          <input type="checkbox" id="priv-no-analytics" checked class="w-5 h-5 accent-sage-500" />
+        </label>
+        <label class="flex items-center justify-between p-4 rounded-xl bg-warm-50 border border-warm-200 cursor-pointer">
+          <div>
+            <span class="block text-sm font-medium text-slateText-900">Explicit consent for pattern insights</span>
+            <span class="block text-xs text-slateText-500 mt-0.5">Allow Haven to summarize trends from your saved logs locally.</span>
+          </div>
+          <input type="checkbox" id="priv-insights-consent" checked class="w-5 h-5 accent-sage-500" />
+        </label>
+        <div class="flex justify-end pt-2">
+          <button id="save-privacy-btn" type="button" class="px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium transition">Save Privacy Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 6B. DATA EXPORT / DELETE ======================= -->
+    <section id="view-data-export" class="view-section space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slateText-500">Trust &amp; Privacy</span>
+        <h2 class="text-2xl font-semibold text-slateText-900 mt-0.5">Data Export &amp; Deletion</h2>
+        <p class="text-sm text-slateText-500 mt-1">Download a portable copy of everything you've saved, or wipe local data cleanly.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl">
+        <div class="bg-white rounded-2xl border border-warm-200 p-6 shadow-sm space-y-3">
+          <h3 class="text-base font-semibold text-slateText-900">Export Your Data (JSON)</h3>
+          <p class="text-sm text-slateText-500">Downloads all check-ins, reflections, quick notes, health vault items, and preferences in one readable file.</p>
+          <button id="export-json-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-calmTeal-500 hover:bg-calmTeal-600 text-white text-sm font-medium transition">
+            Download JSON Copy
+          </button>
+        </div>
+        <div class="bg-white rounded-2xl border border-warm-200 p-6 shadow-sm space-y-3">
+          <h3 class="text-base font-semibold text-slateText-900">Clear Local Data</h3>
+          <p class="text-sm text-slateText-500">Removes your saved entries from this browser and resets Haven back to a fresh state.</p>
+          <button id="open-delete-modal-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slateText-400 text-slateText-700 hover:bg-warm-100 text-sm font-medium transition">
+            Clear Saved Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Confirmation Modal (no alert/confirm) -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slateText-900/40 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-warm-200 space-y-4">
+      <h3 class="text-lg font-semibold text-slateText-900">Clear all local data?</h3>
+      <p class="text-sm text-slateText-500 leading-relaxed">This will remove your saved logs, reflections, notes, and vault items from this browser. You can export a JSON copy first if you'd like to keep them.</p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button id="cancel-delete-btn" class="px-4 py-2 rounded-xl border border-warm-200 text-sm text-slateText-700 hover:bg-warm-100">Cancel</button>
+        <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-slateText-700 hover:bg-slateText-900 text-white text-sm font-medium">Yes, clear data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-slateText-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-sage-300"></span>
+    <span id="toast-message">Saved gently.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // HAVEN HEALTH — State Management & Pre-Seeded Sample Data (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'haven_health_data_v1';
+
+    function getSeedData() {
+      const today = new Date();
+      const fmt = (daysAgo) => {
+        const d = new Date(today);
+        d.setDate(d.getDate() - daysAgo);
+        return d.toISOString().split('T')[0];
+      };
+      return {
+        logs: [
+          { id: 'l1', date: fmt(4), energy: 2, mood: 'Tired', sleepHours: 5.5, sleepQuality: 'Fragmented', hydration: 4, symptoms: 'Afternoon fatigue', routines: 'Short stretch' },
+          { id: 'l2', date: fmt(3), energy: 3, mood: 'Calm', sleepHours: 7, sleepQuality: 'Okay', hydration: 6, symptoms: 'None', routines: '15-min walk' },
+          { id: 'l3', date: fmt(2), energy: 4, mood: 'Content', sleepHours: 8, sleepQuality: 'Restful', hydration: 7, symptoms: 'None', routines: 'Morning meds, walk' },
+          { id: 'l4', date: fmt(1), energy: 4, mood: 'Hopeful', sleepHours: 7.5, sleepQuality: 'Restful', hydration: 8, symptoms: 'Mild stiff shoulders', routines: 'Lunch outside' }
+        ],
+        reflections: [
+          { id: 'r1', date: fmt(1), habit: 'Lunch away from my desk', feeling: 'Felt noticeably calmer in the afternoon. My shoulders dropped and digestion felt easier.', tags: ['rest', 'mindfulness'] },
+          { id: 'r2', date: fmt(3), habit: '15-minute evening walk', feeling: 'Didn’t feel like starting, but once outside the cool air helped clear my head.', tags: ['movement', 'stress-relief'] }
+        ],
+        quickNotes: [
+          { id: 'n1', date: fmt(1), text: 'Ask Dr. Patel about checking Vitamin D at the upcoming annual visit.' }
+        ],
+        vault: [
+          { id: 'v1', category: 'Prescription', title: 'Vitamin D3 2000 IU', date: fmt(90), notes: 'Daily softgel with breakfast' },
+          { id: 'v2', category: 'Immunization', title: 'Annual Flu Vaccine', date: fmt(65), notes: 'Neighborhood clinic, no side effects' },
+          { id: 'v3', category: 'Allergy', title: 'Seasonal Pollen', date: fmt(200), notes: 'Mild spring congestion' },
+          { id: 'v4', category: 'Visit Note', title: 'Primary Care Follow-Up', date: fmt(120), notes: 'Blood pressure 118/76; suggested continuing steady sleep routine.' }
+        ],
+        preferences: {
+          tone: 'Gentle Encouragement',
+          frequency: 'Few times a week',
+          paused: false
+        },
+        privacy: {
+          localOnly: true,
+          noAnalytics: true,
+          insightsConsent: true
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not read localStorage, using seed data.', e);
+      }
+      const seed = getSeedData();
+      saveState(seed);
+      return seed;
+    }
+
+    function saveState(nextState = state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      } catch (e) {
+        console.warn('Could not save to localStorage.', e);
+      }
+    }
+
+    // Toast notification helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // Navigation, Submenus & Mobile Drawer
+    // =========================================================================
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+
+    function closeMobileDrawer() {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    });
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileDrawer);
+    backdrop.addEventListener('click', closeMobileDrawer);
+
+    document.querySelectorAll('.submenu-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-submenu');
+        const content = document.getElementById(targetId);
+        const chevron = btn.querySelector('.chevron');
+        content.classList.toggle('open');
+        chevron.classList.toggle('rotate-180');
+      });
+    });
+
+    function navigateTo(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const activeSec = document.getElementById(`view-${viewName}`);
+      if (activeSec) activeSec.classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        const isMatch = item.getAttribute('data-nav') === viewName;
+        item.classList.toggle('bg-sage-50', isMatch);
+        item.classList.toggle('text-sage-700', isMatch);
+        item.classList.toggle('font-medium', isMatch);
+      });
+
+      if (viewName === 'patterns') {
+        setTimeout(drawPatternChart, 60);
+      }
+      if (viewName === 'appt-prep') {
+        updatePrepPreview();
+      }
+      closeMobileDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav')));
+    });
+
+    // =========================================================================
+    // Rendering Functions
+    // =========================================================================
+    function renderAll() {
+      renderDashboard();
+      renderReflections();
+      renderLogHistory();
+      renderPatternCards();
+      renderVault();
+      renderPreferences();
+      renderPrivacy();
+      updatePrepPreview();
+    }
+
+    function renderDashboard() {
+      const now = new Date();
+      document.getElementById('dashboard-date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+      const todayStr = now.toISOString().split('T')[0];
+      const todayLog = state.logs.find(l => l.date === todayStr);
+      const badge = document.getElementById('dash-checkin-badge');
+      const summary = document.getElementById('dash-checkin-summary');
+      if (todayLog) {
+        badge.textContent = 'Checked in today';
+        summary.textContent = `Energy ${todayLog.energy}/5 · Mood: ${todayLog.mood} · Sleep: ${todayLog.sleepHours}h (${todayLog.sleepQuality}). Thank you for taking a moment for yourself.`;
+      } else {
+        badge.textContent = 'Ready when you are';
+        summary.textContent = 'No pressure—log whenever you have a quiet moment. Even noting your energy level helps spot trends over time.';
+      }
+
+      // Quick notes
+      const notesEl = document.getElementById('quick-notes-list');
+      notesEl.innerHTML = state.quickNotes.slice(0, 3).map(n => `
+        <div class="p-2.5 rounded-xl bg-warm-50 border border-warm-100 text-xs text-slateText-700 flex justify-between gap-2">
+          <span>${escapeHtml(n.text)}</span>
+          <span class="text-slateText-400 shrink-0">${n.date}</span>
+        </div>
+      `).join('');
+
+      // Recent logs
+      const recentEl = document.getElementById('dash-recent-logs');
+      recentEl.innerHTML = state.logs.slice().reverse().slice(0, 3).map(l => `
+        <div class="p-3 rounded-xl bg-sage-50/70 border border-sage-100 flex items-center justify-between text-sm">
+          <div>
+            <span class="font-medium text-slateText-900">${escapeHtml(l.mood)}</span>
+            <span class="text-xs text-slateText-500 ml-2">${l.date}</span>
+            <div class="text-xs text-slateText-500 mt-0.5">${l.sleepHours}h sleep · Energy ${l.energy}/5</div>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-white text-sage-700 border border-sage-100">${escapeHtml(l.sleepQuality)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderReflections() {
+      const el = document.getElementById('reflections-list');
+      if (!state.reflections.length) {
+        el.innerHTML = `<p class="text-sm text-slateText-500">No reflections yet. Share one whenever you'd like.</p>`;
+        return;
+      }
+      el.innerHTML = state.reflections.slice().reverse().map(r => `
+        <div class="bg-white rounded-2xl border border-warm-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-slateText-900">${escapeHtml(r.habit)}</h4>
+            <span class="text-xs text-slateText-400">${r.date}</span>
+          </div>
+          <p class="text-sm text-slateText-700 mt-1.5 leading-relaxed">${escapeHtml(r.feeling)}</p>
+          <div class="flex flex-wrap gap-1.5 mt-2.5">
+            ${(r.tags || []).map(t => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700">#${escapeHtml(t)}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLogHistory() {
+      const filter = document.getElementById('history-mood-filter').value;
+      const body = document.getElementById('history-table-body');
+      const filtered = state.logs.slice().reverse().filter(l => filter === 'ALL' || l.mood === filter);
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slateText-500">No check-ins match this filter yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = filtered.map(l => `
+        <tr class="hover:bg-warm-50/70 transition">
+          <td class="px-4 py-3 whitespace-nowrap font-medium text-slateText-900">${l.date}</td>
+          <td class="px-4 py-3">${l.energy} / 5</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs bg-sage-50 text-sage-700">${escapeHtml(l.mood)}</span></td>
+          <td class="px-4 py-3">${l.sleepHours}h (${escapeHtml(l.sleepQuality)})</td>
+          <td class="px-4 py-3">${l.hydration} glasses</td>
+          <td class="px-4 py-3 text-xs text-slateText-500">${escapeHtml(l.symptoms || '—')} · ${escapeHtml(l.routines || '—')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPatternCards() {
+      const container = document.getElementById('pattern-insight-cards');
+      const avgSleep = state.logs.length ? (state.logs.reduce((s, l) => s + Number(l.sleepHours), 0) / state.logs.length).toFixed(1) : '—';
+      const avgEnergy = state.logs.length ? (state.logs.reduce((s, l) => s + Number(l.energy), 0) / state.logs.length).toFixed(1) : '—';
+      const highSleep = state.logs.filter(l => Number(l.sleepHours) >= 7);
+      const lowSleep = state.logs.filter(l => Number(l.sleepHours) < 7);
+      const highAvg = highSleep.length ? (highSleep.reduce((s, l) => s + Number(l.energy), 0) / highSleep.length).toFixed(1) : '—';
+      const lowAvg = lowSleep.length ? (lowSleep.reduce((s, l) => s + Number(l.energy), 0) / lowSleep.length).toFixed(1) : '—';
+
+      container.innerHTML = `
+        <div class="bg-sage-50 rounded-2xl border border-sage-100 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sage-600">Average Sleep</div>
+          <div class="text-2xl font-semibold text-slateText-900 mt-1">${avgSleep} hrs</div>
+          <p class="text-xs text-slateText-500 mt-1">Across your ${state.logs.length} saved check-ins.</p>
+        </div>
+        <div class="bg-calmTeal-50 rounded-2xl border border-calmTeal-100 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-calmTeal-600">Average Energy</div>
+          <div class="text-2xl font-semibold text-slateText-900 mt-1">${avgEnergy} / 5</div>
+          <p class="text-xs text-slateText-500 mt-1">Steady baseline without pressure to be perfect.</p>
+        </div>
+        <div class="bg-calmIndigo-50 rounded-2xl border border-calmIndigo-100 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-calmIndigo-600">Sleep–Energy Link</div>
+          <div class="text-sm font-medium text-slateText-900 mt-1.5">7+ hrs: <strong>${highAvg}/5</strong> vs. &lt;7 hrs: <strong>${lowAvg}/5</strong></div>
+          <p class="text-xs text-slateText-500 mt-1">Gentle observation, not a strict rule.</p>
+        </div>
+      `;
+    }
+
+    function drawPatternChart() {
+      const canvas = document.getElementById('pattern-chart');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const width = parent.clientWidth || 600;
+      const height = parent.clientHeight || 256;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const data = state.logs.slice(-7);
+      if (!data.length) return;
+
+      const pad = { top: 20, right: 24, bottom: 32, left: 32 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      // Grid lines
+      ctx.strokeStyle = '#E7E3DA';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+      }
+
+      const step = plotW / data.length;
+      const barW = Math.min(34, step * 0.45);
+
+      // Bars for Sleep Hours (max 10 scale)
+      data.forEach((d, idx) => {
+        const x = pad.left + idx * step + (step - barW) / 2;
+        const barH = Math.min(1, Number(d.sleepHours) / 10) * plotH;
+        const y = pad.top + plotH - barH;
+        ctx.fillStyle = '#A5BFB0';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+        } else {
+          ctx.rect(x, y, barW, barH);
+        }
+        ctx.fill();
+
+        // Date label
+        ctx.fillStyle = '#6B787B';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.date.slice(5), pad.left + idx * step + step / 2, height - 10);
+      });
+
+      // Line for Energy (1–5 scale)
+      ctx.strokeStyle = '#3E7C84';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      data.forEach((d, idx) => {
+        const cx = pad.left + idx * step + step / 2;
+        const cy = pad.top + plotH - (Number(d.energy) / 5) * plotH;
+        if (idx === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+
+      // Points
+      data.forEach((d, idx) => {
+        const cx = pad.left + idx * step + step / 2;
+        const cy = pad.top + plotH - (Number(d.energy) / 5) * plotH;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#3E7C84';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      });
+    }
+
+    function renderVault() {
+      const q = (document.getElementById('vault-search').value || '').toLowerCase();
+      const el = document.getElementById('vault-timeline');
+      const items = state.vault.filter(v =>
+        (v.title + ' ' + v.category + ' ' + (v.notes || '')).toLowerCase().includes(q)
+      );
+      if (!items.length) {
+        el.innerHTML = `<p class="text-sm text-slateText-500">No records found.</p>`;
+        return;
+      }
+      el.innerHTML = items.slice().sort((a, b) => b.date.localeCompare(a.date)).map(v => `
+        <div class="bg-white rounded-2xl border border-warm-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700">${escapeHtml(v.category)}</span>
+              <h4 class="text-sm font-semibold text-slateText-900">${escapeHtml(v.title)}</h4>
+            </div>
+            ${v.notes ? `<p class="text-xs text-slateText-500 mt-1">${escapeHtml(v.notes)}</p>` : ''}
+          </div>
+          <span class="text-xs text-slateText-400 shrink-0">${v.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderPreferences() {
+      const radios = document.querySelectorAll('input[name="tone"]');
+      radios.forEach(r => { r.checked = (r.value === state.preferences.tone); });
+      document.getElementById('pref-frequency').value = state.preferences.frequency;
+      document.getElementById('pref-pause').checked = !!state.preferences.paused;
+      document.getElementById('chat-tone-indicator').textContent = state.preferences.tone;
+    }
+
+    function renderPrivacy() {
+      document.getElementById('priv-local-only').checked = !!state.privacy.localOnly;
+      document.getElementById('priv-no-analytics').checked = !!state.privacy.noAnalytics;
+      document.getElementById('priv-insights-consent').checked = !!state.privacy.insightsConsent;
+    }
+
+    function updatePrepPreview() {
+      document.getElementById('prep-preview-date').textContent = new Date().toLocaleDateString();
+      document.getElementById('prep-preview-reason').textContent = document.getElementById('prep-reason').value;
+      const qs = [
+        document.getElementById('prep-q1').value,
+        document.getElementById('prep-q2').value,
+        document.getElementById('prep-q3').value
+      ].filter(Boolean);
+      document.getElementById('prep-preview-questions').innerHTML = qs.map(q => `<li>${escapeHtml(q)}</li>`).join('');
+      const recentSyms = state.logs.slice(-5).map(l => l.symptoms).filter(s => s && s.toLowerCase() !== 'none');
+      document.getElementById('prep-preview-symptoms').textContent = recentSyms.length
+        ? recentSyms.join('; ')
+        : 'No notable symptoms logged in recent check-ins.';
+      document.getElementById('prep-preview-meds').textContent = document.getElementById('prep-meds').value || 'None listed.';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // Event Listeners for All Forms & Interactive Modules
+    // =========================================================================
+    document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('vault-date').value = new Date().toISOString().split('T')[0];
+
+    // Energy slider label
+    const energyLabels = { 1: '1 / 5 — Low / Resting', 2: '2 / 5 — Gentle', 3: '3 / 5 — Steady', 4: '4 / 5 — Good', 5: '5 / 5 — Energized' };
+    document.getElementById('log-energy').addEventListener('input', (e) => {
+      document.getElementById('energy-value-label').textContent = energyLabels[e.target.value];
+    });
+
+    // Mood chips
+    document.querySelectorAll('.mood-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.mood-chip').forEach(c => {
+          c.classList.remove('bg-sage-100', 'border-sage-400', 'text-sage-700', 'font-medium');
+          c.classList.add('bg-warm-50', 'border-warm-200');
+        });
+        chip.classList.add('bg-sage-100', 'border-sage-400', 'text-sage-700', 'font-medium');
+        chip.classList.remove('bg-warm-50', 'border-warm-200');
+        document.getElementById('log-mood').value = chip.getAttribute('data-mood');
+      });
+    });
+
+    // Quick note form
+    document.getElementById('quick-note-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('quick-note-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.quickNotes.unshift({ id: 'n' + Date.now(), date: new Date().toISOString().split('T')[0], text });
+      saveState();
+      input.value = '';
+      renderDashboard();
+      showToast('Quick note saved.');
+    });
+
+    // Daily log form
+    document.getElementById('daily-log-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entry = {
+        id: 'l' + Date.now(),
+        date: document.getElementById('log-date').value,
+        energy: Number(document.getElementById('log-energy').value),
+        mood: document.getElementById('log-mood').value,
+        sleepHours: Number(document.getElementById('log-sleep-hours').value),
+        sleepQuality: document.getElementById('log-sleep-quality').value,
+        hydration: Number(document.getElementById('log-hydration').value),
+        symptoms: document.getElementById('log-symptoms').value.trim() || 'None',
+        routines: document.getElementById('log-routines').value.trim() || '—'
+      };
+      state.logs.push(entry);
+      saveState();
+      renderAll();
+      showToast('Check-in saved. Thank you for checking in today.');
+      navigateTo('dashboard');
+    });
+
+    // Context reflections form
+    document.getElementById('reflection-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const habit = document.getElementById('ref-habit').value.trim();
+      const feeling = document.getElementById('ref-feeling').value.trim();
+      const tags = document.getElementById('ref-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+      state.reflections.push({ id: 'r' + Date.now(), date: new Date().toISOString().split('T')[0], habit, feeling, tags });
+      saveState();
+      e.target.reset();
+      renderReflections();
+      showToast('Reflection saved.');
+    });
+
+    // Log history filter
+    document.getElementById('history-mood-filter').addEventListener('change', renderLogHistory);
+
+    // Symptom & Lab Decoder
+    const decodeDictionary = {
+      'vitamin d': {
+        title: 'Vitamin D (25-hydroxyvitamin D)',
+        body: 'Vitamin D helps your body absorb calcium, supports bone strength, and plays a role in immune function and steady mood. Levels commonly dip in winter or with lots of indoor time.',
+        baseline: 'General wellness labs often consider 30–100 ng/mL typical, though your personal target depends on your age, skin tone, and health history.'
+      },
+      'ferritin': {
+        title: 'Ferritin (Stored Iron)',
+        body: 'Ferritin reflects how much iron your body keeps in reserve. Low-normal stores can sometimes contribute to feeling tired or sluggish even before standard blood counts look unusual.',
+        baseline: 'Ranges vary widely by lab. Comparing your current number with past personal results is often the most helpful lens.'
+      },
+      'a1c': {
+        title: 'Hemoglobin A1C',
+        body: 'A1C estimates your average blood sugar over the past 2–3 months by measuring sugar attached to red blood cells. Think of it as a gentle long-term trend line rather than a single-day snapshot.',
+        baseline: 'Clinicians look at A1C trends alongside sleep, stress, nutrition, and family history.'
+      },
+      'tension headache': {
+        title: 'Tension Headache',
+        body: 'Often described as a dull, steady band of pressure around the forehead or back of the neck. Commonly linked with screen strain, tight shoulders, dehydration, or stress.',
+        baseline: 'Helpful context to track: time of day, hydration, and whether gentle stretching or rest eases it.'
+      }
+    };
+
+    document.querySelectorAll('.quick-decode').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('decode-term').value = btn.getAttribute('data-quick-term');
+        document.getElementById('decoder-form').dispatchEvent(new Event('submit'));
+      });
+    });
+
+    document.getElementById('decoder-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const term = document.getElementById('decode-term').value.trim();
+      const val = document.getElementById('decode-value').value.trim();
+      const key = term.toLowerCase();
+      const entry = decodeDictionary[key] || {
+        title: term,
+        body: `In plain language, "${term}" is something best understood in the context of how you've been feeling lately. Rather than viewing it in isolation, notice whether it coincides with changes in sleep, stress, hydration, or new routines.`,
+        baseline: val ? `You noted: "${val}". Bring this context to your clinician so they can compare it with your personal baseline.` : 'Bring this term and any recent check-in notes to your next clinician visit for tailored guidance.'
+      };
+      document.getElementById('decode-result-title').textContent = entry.title;
+      document.getElementById('decode-result-body').textContent = entry.body;
+      const box = document.getElementById('decode-baseline-box');
+      box.textContent = val && decodeDictionary[key] ? `${entry.baseline} (Your noted value/context: ${val})` : entry.baseline;
+      box.classList.remove('hidden');
+      showToast('Plain-language translation ready.');
+    });
+
+    // Conversational Guide
+    const chatMessagesEl = document.getElementById('chat-messages');
+    function appendChat(role, text) {
+      const isUser = role === 'user';
+      const div = document.createElement('div');
+      div.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `<div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+        isUser ? 'bg-calmIndigo-500 text-white' : 'bg-warm-100 text-slateText-900'
+      }">${escapeHtml(text)}</div>`;
+      chatMessagesEl.appendChild(div);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    appendChat('bot', 'Hi there. I’m here as a calm, judgment-free sounding board. What’s on your mind about your health today?');
+
+    function generateCompanionReply(msg) {
+      const m = msg.toLowerCase();
+      const tone = state.preferences.tone;
+      let reply = '';
+      if (m.includes('miss') || m.includes('behind')) {
+        reply = 'It is completely okay to miss days. Life gets full, and your health journey is not a pass/fail test. Whenever you want to check back in, you can just start right from today.';
+      } else if (m.includes('doctor') || m.includes('prep')) {
+        reply = 'Try picking your top 2 or 3 questions ahead of time and noting any recurring symptoms from the past week. You can also use our Appointment Prep Builder to print a one-page summary.';
+      } else if (m.includes('tired') || m.includes('fatigue')) {
+        reply = 'Feeling tired even after sleeping can be frustrating. It often helps to gently notice hydration, sleep quality, stress load, or whether labs like ferritin or Vitamin D are worth discussing with a clinician.';
+      } else {
+        reply = 'Thank you for sharing that. Listening to small signals in your body is a meaningful first step. If it helps, we can jot this down in a reflection or add it to your Appointment Prep list.';
+      }
+      if (tone === 'Concise Facts') {
+        return reply.split('.').slice(0, 2).join('.') + '.';
+      }
+      if (tone === 'Step-by-Step Coaching') {
+        return reply + ' Next tiny step: take one calm breath and pick just one item to note or ask about this week.';
+      }
+      return reply;
+    }
+
+    document.querySelectorAll('.quick-chat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('chat-input').value = btn.getAttribute('data-prompt');
+        document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+      });
+    });
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      appendChat('user', text);
+      input.value = '';
+      setTimeout(() => appendChat('bot', generateCompanionReply(text)), 300);
+    });
+
+    // Preferences form
+    document.getElementById('preferences-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tone = document.querySelector('input[name="tone"]:checked').value;
+      state.preferences = {
+        tone,
+        frequency: document.getElementById('pref-frequency').value,
+        paused: document.getElementById('pref-pause').checked
+      };
+      saveState();
+      renderPreferences();
+      showToast('Support preferences updated.');
+    });
+
+    // Appointment prep form
+    document.getElementById('prep-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      updatePrepPreview();
+      showToast('Visit summary preview updated.');
+    });
+
+    // Vault form & search
+    document.getElementById('vault-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.vault.push({
+        id: 'v' + Date.now(),
+        category: document.getElementById('vault-category').value,
+        title: document.getElementById('vault-title').value.trim(),
+        date: document.getElementById('vault-date').value,
+        notes: document.getElementById('vault-notes').value.trim()
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('vault-date').value = new Date().toISOString().split('T')[0];
+      renderVault();
+      showToast('Added to your Health Vault.');
+    });
+    document.getElementById('vault-search').addEventListener('input', renderVault);
+
+    // Next-Step Pathways
+    const pathwaysData = {
+      fatigue: {
+        selfCare: ['Drink a glass of water and take a 10-minute gentle walk or stretch.', 'Notice whether caffeine late in the day is affecting deep sleep.', 'Keep your next check-in simple—just log sleep hours and afternoon energy.'],
+        clinician: ['Fatigue lasts more than 2–3 weeks despite steady rest.', 'It comes with shortness of breath, dizziness, or mood changes.', 'You’d like to review labs such as iron/ferritin, thyroid, or Vitamin D.']
+      },
+      headache: {
+        selfCare: ['Rest your eyes from screens for 15 minutes in soft light.', 'Hydrate slowly and try a gentle shoulder and neck stretch.', 'Apply a cool or warm cloth to your forehead or neck.'],
+        clinician: ['Headaches are becoming more frequent or interfering with daily life.', 'They arrive suddenly and severely, or follow a head injury.', 'You notice new vision changes, fever, or stiff neck.']
+      },
+      sleep: {
+        selfCare: ['Dim lights and step away from bright screens 30–45 minutes before bed.', 'Keep a notepad nearby to park racing thoughts for tomorrow.', 'Aim for a consistent wake-up window rather than forcing bedtime.'],
+        clinician: ['Sleep troubles persist most nights for more than a month.', 'You experience loud snoring, gasping, or heavy daytime sleepiness.', 'Stress or anxiety feels unmanageable on your own.']
+      }
+    };
+
+    function renderPathway() {
+      const key = document.getElementById('pathway-select').value;
+      const d = pathwaysData[key];
+      document.getElementById('pathway-result').innerHTML = `
+        <div class="rounded-2xl bg-sage-50 border border-sage-100 p-4">
+          <h4 class="text-sm font-semibold text-sage-700">Gentle Self-Care Options</h4>
+          <ul class="mt-2 space-y-1.5 text-sm text-slateText-700 list-disc list-inside">
+            ${d.selfCare.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="rounded-2xl bg-calmIndigo-50 border border-calmIndigo-100 p-4">
+          <h4 class="text-sm font-semibold text-calmIndigo-600">When to Consult a Clinician</h4>
+          <ul class="mt-2 space-y-1.5 text-sm text-slateText-700 list-disc list-inside">
+            ${d.clinician.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+    document.getElementById('pathway-select').addEventListener('change', renderPathway);
+    renderPathway();
+
+    // Privacy Controls
+    document.getElementById('save-privacy-btn').addEventListener('click', () => {
+      state.privacy = {
+        localOnly: document.getElementById('priv-local-only').checked,
+        noAnalytics: document.getElementById('priv-no-analytics').checked,
+        insightsConsent: document.getElementById('priv-insights-consent').checked
+      };
+      saveState();
+      showToast('Privacy settings saved.');
+    });
+
+    // Data Export (JSON)
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `haven-health-export-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON export downloaded.');
+    });
+
+    // Delete Modal
+    const deleteModal = document.getElementById('delete-modal');
+    document.getElementById('open-delete-modal-btn').addEventListener('click', () => {
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    });
+    document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    });
+    document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getSeedData();
+      saveState();
+      renderAll();
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+      showToast('Local data reset cleanly.');
+      navigateTo('dashboard');
+    });
+
+    // Resize listener for responsive canvas chart
+    window.addEventListener('resize', () => {
+      if (document.getElementById('view-patterns').classList.contains('active')) {
+        drawPatternChart();
+      }
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
